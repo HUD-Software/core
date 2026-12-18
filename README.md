@@ -52,6 +52,7 @@ It provides low-level C++ features that are close to the C++ STL implementation:
 
 This is the library target. It produce a library called `core` that can be used with the interfaces describes in `src/core` directory.
 
+
 ### `core_test` target
 
 This is the test executable target. It produce a test executable that performs all `core` tests. -->
