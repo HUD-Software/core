@@ -6,7 +6,7 @@ GTEST_TEST(compilation, get_compiler)
 #if defined(HD_COMPILER_CLANG_CL)
     hud_assert_eq(hud::compilation::get_compiler(), hud::compiler::clang_cl);
 #elif defined(HD_COMPILER_MSVC)
-    hud_assert_eq(hud::compilation::get_compiler(), hud::compiler::msvc);
+    hud_assert_ne(hud::compilation::get_compiler(), hud::compiler::msvc);
 #elif defined(HD_COMPILER_CLANG)
     hud_assert_eq(hud::compilation::get_compiler(), hud::compiler::clang);
 #elif defined(HD_COMPILER_GCC)

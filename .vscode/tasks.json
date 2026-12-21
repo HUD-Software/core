@@ -1,0 +1,205 @@
+{
+  "version": "2.0.0",
+  "options": {
+    "cwd": "${workspaceFolder}"
+  },
+  "tasks": [
+    {
+      "label": "kiss: build and test",
+      "type": "process",
+      "command": "python",
+      "args": [
+        "kiss.py",
+        "build",
+        "windows",
+        "msvc",
+        "--config",
+        "${input:config}"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": "$msCompile",
+      "linux": {
+        "command": "python3",
+        "args": [
+          "kiss.py",
+          "build",
+          "ubuntu",
+          "${input:linuxCompiler}",
+          "--config",
+          "${input:config}"
+        ],
+        "problemMatcher": "$gcc"
+      }
+    },
+    {
+      "label": "kiss: build only",
+      "type": "process",
+      "command": "python",
+      "args": [
+        "kiss.py",
+        "build",
+        "windows",
+        "msvc",
+        "--config",
+        "${input:config}",
+        "--no-test"
+      ],
+      "group": "build",
+      "problemMatcher": "$msCompile",
+      "linux": {
+        "command": "python3",
+        "args": [
+          "kiss.py",
+          "build",
+          "ubuntu",
+          "${input:linuxCompiler}",
+          "--config",
+          "${input:config}",
+          "--no-test"
+        ],
+        "problemMatcher": "$gcc"
+      }
+    },
+    {
+      "label": "kiss: rebuild",
+      "type": "process",
+      "command": "python",
+      "args": [
+        "kiss.py",
+        "build",
+        "windows",
+        "msvc",
+        "--config",
+        "${input:config}",
+        "--rebuild"
+      ],
+      "group": "build",
+      "problemMatcher": "$msCompile",
+      "linux": {
+        "command": "python3",
+        "args": [
+          "kiss.py",
+          "build",
+          "ubuntu",
+          "${input:linuxCompiler}",
+          "--config",
+          "${input:config}",
+          "--rebuild"
+        ],
+        "problemMatcher": "$gcc"
+      }
+    },
+    {
+      "label": "kiss: build current test",
+      "type": "process",
+      "command": "python",
+      "args": [
+        "kiss.py",
+        "build",
+        "windows",
+        "msvc",
+        "--config",
+        "debug",
+        "--test-file",
+        "${file}"
+      ],
+      "group": "build",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "kiss: sanitize",
+      "type": "process",
+      "command": "python",
+      "args": [
+        "kiss.py",
+        "sanitize",
+        "windows",
+        "msvc"
+      ],
+      "group": "test",
+      "problemMatcher": "$msCompile",
+      "linux": {
+        "command": "python3",
+        "args": [
+          "kiss.py",
+          "sanitize",
+          "ubuntu",
+          "${input:linuxCompiler}"
+        ],
+        "problemMatcher": "$gcc"
+      }
+    },
+    {
+      "label": "kiss: clear",
+      "type": "process",
+      "command": "python",
+      "args": [
+        "kiss.py",
+        "clear"
+      ],
+      "problemMatcher": [],
+      "linux": {
+        "command": "python3"
+      }
+    },
+    {
+      "label": "kiss: build current test (gcc12)",
+      "type": "process",
+      "command": "python3",
+      "args": [
+        "kiss.py",
+        "build",
+        "ubuntu",
+        "gcc12",
+        "--config",
+        "debug",
+        "--test-file",
+        "${file}"
+      ],
+      "group": "build",
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "kiss: build current test (clang14)",
+      "type": "process",
+      "command": "python3",
+      "args": [
+        "kiss.py",
+        "build",
+        "ubuntu",
+        "clang14",
+        "--config",
+        "debug",
+        "--test-file",
+        "${file}"
+      ],
+      "group": "build",
+      "problemMatcher": "$gcc"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "config",
+      "type": "pickString",
+      "description": "Build configuration",
+      "options": [
+        "debug",
+        "release"
+      ],
+      "default": "debug"
+    },
+    {
+      "id": "linuxCompiler",
+      "type": "pickString",
+      "description": "Compiler",
+      "options": [
+        "gcc12",
+        "clang14"
+      ],
+      "default": "gcc12"
+    }
+  ]
+}

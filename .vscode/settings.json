@@ -1,5 +1,6 @@
 {
-    "cmake.configureArgs": [
-        //"-DSANITIZER:BOOL=ON"
-    ]
+  "cmake.configureOnOpen": false,
+  "cmake.configureOnEdit": false,
+  "cmake.automaticReconfigure": false,
+  "C_Cpp.default.configurationProvider": ""
 }

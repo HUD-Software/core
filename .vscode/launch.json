@@ -1,41 +1,53 @@
 {
-    // Use IntelliSense to learn about possible attributes.
-    // Hover to view descriptions of existing attributes.
-    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
-    "version": "0.2.0",
-    "configurations": [
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Windows: debug current test file",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/target/current_test.exe",
+      "args": [
+        "--gtest_break_on_failure"
+      ],
+      "cwd": "${workspaceFolder}/target/windows-msvc/build-debug/test",
+      "console": "integratedTerminal",
+      "preLaunchTask": "kiss: build current test"
+    },
+    {
+      "name": "Linux gcc12: debug current test file",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/target/current_test",
+      "args": [
+        "--gtest_break_on_failure"
+      ],
+      "cwd": "${workspaceFolder}/target/ubuntu-gcc12/build-debug/test",
+      "MIMode": "gdb",
+      "setupCommands": [
         {
-            "name": "Debug GDB Linux ",
-            "type": "cppdbg",
-            "request": "launch",
-            "program": "${command:cmake.launchTargetPath}",
-            "stopAtEntry": false,
-            "cwd": "${workspaceFolder}",
-            "externalConsole": false,
-            "MIMode": "gdb",
-            "setupCommands": [
-                {
-                    "description": "Enable pretty-printing for gdb",
-                    "text": "-enable-pretty-printing",
-                    "ignoreFailures": true
-                }
-            ]
-        },
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": true
+        }
+      ],
+      "preLaunchTask": "kiss: build current test (gcc12)"
+    },
+    {
+      "name": "Linux clang14: debug current test file",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/target/current_test",
+      "args": [
+        "--gtest_break_on_failure"
+      ],
+      "cwd": "${workspaceFolder}/target/ubuntu-clang14/build-debug/test",
+      "MIMode": "gdb",
+      "setupCommands": [
         {
-            "name": "Debug Windows",
-            "type": "cppvsdbg",
-            "request": "launch",
-            "program": "${command:cmake.launchTargetPath}",
-            "stopAtEntry": false,
-            "cwd": "${workspaceFolder}",
-            "externalConsole": false,
-            "visualizerFile": "${workspaceFolder}/core.natvis",
-            "logging": {
-                "trace": true,
-                "moduleLoad": false,
-                "traceResponse": true,
-                "engineLogging": true
-            }
-        },
-    ],
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": true
+        }
+      ],
+      "preLaunchTask": "kiss: build current test (clang14)"
+    }
+  ]
 }
