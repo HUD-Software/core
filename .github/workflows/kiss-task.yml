@@ -1,0 +1,59 @@
+
+name: KISS Task
+
+on:
+  workflow_call:
+    inputs:
+      task:
+        description: Task to execute
+        required: true
+        type: string
+      os:
+        description: Operating system
+        required: true
+        type: string
+      compiler:
+        description: Compiler
+        required: true
+        type: string
+
+jobs:
+  kiss:
+    runs-on: ${{ inputs.os == 'ubuntu' && 'ubuntu-22.04' || 'windows-2022' }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - run: python kiss.py ${{ inputs.task }} ${{ inputs.os }} ${{ inputs.compiler }}
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
+      - name: Test report
+        if: (success() || failure()) && inputs.task == 'build' && inputs.compiler != 'wasm'
+        uses: dorny/test-reporter@v1
+        with:
+          name: Core Test Report (${{ inputs.os }} ${{ inputs.compiler }})
+          path: target/${{ inputs.os }}-${{ inputs.compiler }}/build-release/test/test_*_report.xml
+          reporter: java-junit
+
+      - name: Upload build artifacts
+        if: inputs.task == 'build'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.os }}_${{ inputs.compiler }}
+          path: release/${{ inputs.os }}-${{ inputs.compiler }}/release/**
+
+      - name: Upload coverage artifacts
+        if: inputs.task == 'coverage'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-${{ inputs.os }}-${{ inputs.compiler }}
+          path: |
+            target/${{ inputs.os }}-${{ inputs.compiler }}/coverage/test/coverage.*.lcov.info
+            target/${{ inputs.os }}-${{ inputs.compiler }}/coverage/test/*.clang*/
+            target/${{ inputs.os }}-${{ inputs.compiler }}/coverage/test/*.gcc/
+            target/${{ inputs.os }}-${{ inputs.compiler }}/coverage/test/*.mingw/

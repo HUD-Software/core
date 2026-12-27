@@ -1,3 +1,4 @@
+
 name: CI
 
 on:
@@ -5,60 +6,138 @@ on:
     branches: ["main"]
 
 jobs:
-  kiss:
-    name: ${{ matrix.task }} ${{ matrix.os }} ${{ matrix.compiler }}
-    runs-on: ${{ matrix.os == 'ubuntu' && 'ubuntu-22.04' || 'windows-2022' }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { task: build, os: ubuntu, compiler: clang14 }
-          - { task: build, os: ubuntu, compiler: gcc12 }
-          - { task: build, os: ubuntu, compiler: wasm }
-          - { task: build, os: windows, compiler: msvc }
-          - { task: build, os: windows, compiler: clangcl }
-          - { task: build, os: windows, compiler: mingw }
-          - { task: build, os: windows, compiler: wasm }
-          - { task: sanitize, os: ubuntu, compiler: clang14 }
-          - { task: sanitize, os: ubuntu, compiler: gcc12 }
-          - { task: sanitize, os: windows, compiler: msvc }
-          - { task: coverage, os: ubuntu, compiler: clang14 }
-          - { task: coverage, os: ubuntu, compiler: gcc12 }
-          - { task: coverage, os: windows, compiler: clangcl }
-          - { task: coverage, os: windows, compiler: mingw }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: webfactory/ssh-agent@v0.9.0
-        with:
-          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
-      - run: python kiss.py ${{ matrix.task }} ${{ matrix.os }} ${{ matrix.compiler }}
-        env:
-          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
-      - name: Test report
-        if: (success() || failure()) && matrix.task == 'build' && matrix.compiler != 'wasm'
-        uses: dorny/test-reporter@v1
-        with:
-          name: Core Test Report (${{ matrix.os }} ${{ matrix.compiler }})
-          path: target/${{ matrix.os }}-${{ matrix.compiler }}/build-release/test/test_*_report.xml
-          reporter: java-junit
-      - name: Upload build artifacts
-        if: matrix.task == 'build'
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.os }}_${{ matrix.compiler }}
-          path: release/${{ matrix.os }}-${{ matrix.compiler }}/release/**
-      - name: Upload coverage artifacts
-        if: matrix.task == 'coverage'
-        uses: actions/upload-artifact@v4
-        with:
-          name: coverage-${{ matrix.os }}-${{ matrix.compiler }}
-          path: |
-            target/${{ matrix.os }}-${{ matrix.compiler }}/coverage/test/coverage.*.lcov.info
-            target/${{ matrix.os }}-${{ matrix.compiler }}/coverage/test/*.clang*/
-            target/${{ matrix.os }}-${{ matrix.compiler }}/coverage/test/*.gcc/
-            target/${{ matrix.os }}-${{ matrix.compiler }}/coverage/test/*.mingw/
+  # BUILD
+  build-ubuntu-clang14:
+    name: Build Ubuntu Clang 14
+    uses: ./.github/workflows/kiss-task.yml
+    with:
+      task: build
+      os: ubuntu
+      compiler: clang14
+    secrets: inherit
 
+  build-ubuntu-gcc12:
+    name: Build Ubuntu GCC 12
+    uses: ./.github/workflows/kiss-task.yml
+    with:
+      task: build
+      os: ubuntu
+      compiler: gcc12
+    secrets: inherit
+
+  build-ubuntu-wasm:
+    name: Build Ubuntu WASM
+    uses: ./.github/workflows/kiss-task.yml
+    with:
+      task: build
+      os: ubuntu
+      compiler: wasm
+    secrets: inherit
+
+  build-windows-msvc:
+    name: Build Windows MSVC
+    uses: ./.github/workflows/kiss-task.yml
+    with:
+      task: build
+      os: windows
+      compiler: msvc
+    secrets: inherit
+
+  build-windows-clangcl:
+    name: Build Windows ClangCL
+    uses: ./.github/workflows/kiss-task.yml
+    with:
+      task: build
+      os: windows
+      compiler: clangcl
+    secrets: inherit
+
+  build-windows-mingw:
+    name: Build Windows MinGW
+    uses: ./.github/workflows/kiss-task.yml
+    with:
+      task: build
+      os: windows
+      compiler: mingw
+    secrets: inherit
+
+  build-windows-wasm:
+    name: Build Windows WASM
+    uses: ./.github/workflows/kiss-task.yml
+    with:
+      task: build
+      os: windows
+      compiler: wasm
+    secrets: inherit
+
+  # SANITIZE
+  sanitize-ubuntu-clang14:
+    name: Sanitize Ubuntu Clang 14
+    uses: ./.github/workflows/kiss-task.yml
+    with:
+      task: sanitize
+      os: ubuntu
+      compiler: clang14
+    secrets: inherit
+
+  sanitize-ubuntu-gcc12:
+    name: Sanitize Ubuntu GCC 12
+    uses: ./.github/workflows/kiss-task.yml
+    with:
+      task: sanitize
+      os: ubuntu
+      compiler: gcc12
+    secrets: inherit
+
+  sanitize-windows-msvc:
+    name: Sanitize Windows MSVC
+    uses: ./.github/workflows/kiss-task.yml
+    with:
+      task: sanitize
+      os: windows
+      compiler: msvc
+    secrets: inherit
+
+  # COVERAGE
+  coverage-ubuntu-clang14:
+    name: Coverage Ubuntu Clang 14
+    uses: ./.github/workflows/kiss-task.yml
+    with:
+      task: coverage
+      os: ubuntu
+      compiler: clang14
+    secrets: inherit
+
+  coverage-ubuntu-gcc12:
+    name: Coverage Ubuntu GCC 12
+    uses: ./.github/workflows/kiss-task.yml
+    with:
+      task: coverage
+      os: ubuntu
+      compiler: gcc12
+    secrets: inherit
+
+  coverage-windows-clangcl:
+    name: Coverage Windows ClangCL
+    uses: ./.github/workflows/kiss-task.yml
+    with:
+      task: coverage
+      os: windows
+      compiler: clangcl
+    secrets: inherit
+
+  coverage-windows-mingw:
+    name: Coverage Windows MinGW
+    uses: ./.github/workflows/kiss-task.yml
+    with:
+      task: coverage
+      os: windows
+      compiler: mingw
+    secrets: inherit
+
+  # CODEQL
   codeql:
+    name: CodeQL
     runs-on: windows-2022
     permissions:
       actions: read
@@ -66,13 +145,17 @@ jobs:
       security-events: write
     steps:
       - uses: actions/checkout@v4
+
       - uses: webfactory/ssh-agent@v0.9.0
         with:
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
       - uses: github/codeql-action/init@v4
         with:
           languages: cpp
+
       - run: python kiss.py codeql windows msvc
+
       - uses: github/codeql-action/analyze@v4
         with:
           category: "/language:cpp"
